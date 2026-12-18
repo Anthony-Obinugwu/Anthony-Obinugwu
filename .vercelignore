@@ -1,0 +1,8 @@
+# Source artwork kept in git but not shipped to the CDN.
+assets/images/Pic.svg
+assets/images/projects/*.png
+PORTFOLIO_DETAILS_TEMPLATE.md
+generate_assets.py
+generate_html.py
+content/
+server.js

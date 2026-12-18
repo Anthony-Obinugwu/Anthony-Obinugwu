@@ -11,6 +11,10 @@ const MIME_TYPES = {
   '.js': 'application/javascript; charset=UTF-8',
   '.json': 'application/json',
   '.svg': 'image/svg+xml',
+  '.webp': 'image/webp',
+  '.avif': 'image/avif',
+  '.xml': 'application/xml; charset=UTF-8',
+  '.txt': 'text/plain; charset=UTF-8',
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
@@ -37,14 +41,18 @@ const server = http.createServer((req, res) => {
     filePath = path.join(filePath, 'index.html');
   }
 
-  // If file doesn't exist, check without extension or fallback to index.html for SPA
+  // Mirror the host: try `<path>.html`, then `<path>/index.html`, then serve
+  // the real 404 page with a 404 status rather than silently returning the
+  // home page with a 200.
+  let status = 200;
   if (!fs.existsSync(filePath)) {
     if (fs.existsSync(filePath + '.html')) {
       filePath = filePath + '.html';
     } else if (fs.existsSync(path.join(PUBLIC_DIR, reqPath, 'index.html'))) {
       filePath = path.join(PUBLIC_DIR, reqPath, 'index.html');
     } else {
-      filePath = path.join(PUBLIC_DIR, 'index.html');
+      filePath = path.join(PUBLIC_DIR, '404.html');
+      status = 404;
     }
   }
 
@@ -58,7 +66,7 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    res.writeHead(200, {
+    res.writeHead(status, {
       'Content-Type': contentType,
       'Cache-Control': 'no-cache',
       'X-Content-Type-Options': 'nosniff'
